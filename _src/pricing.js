@@ -52,7 +52,9 @@ const RATES = {
   leafLimbQuarter: 275,
   leafLimbHalf: 450,
   leafLimbThreeQuarter: 600,
-  leafLimbFull: 725
+  leafLimbFull: 725,
+  // Owner-approved 2026-12-29: borate is $4.86 per board foot. No minimum.
+  boratePerBoardFt: 4.86
 };
 
 function money(n) {
@@ -233,6 +235,13 @@ function gutterCleaning(lnft) {
   const n = Number(lnft);
   const qty = Number.isFinite(n) ? Math.max(0, n) : 0;
   return money(Math.max(RATES.gutterCleaningMin, pricedRate(RATES.gutterCleaningPerLnFt, qty)));
+}
+
+// Borate treatment: $4.86 per board foot, no minimum. Taxed like the other lines.
+function borateTreatment(boardFt) {
+  const n = Number(boardFt);
+  const qty = Number.isFinite(n) ? Math.max(0, n) : 0;
+  return pricedRate(RATES.boratePerBoardFt, qty);
 }
 
 function leafLimbRemoval(quarters) {

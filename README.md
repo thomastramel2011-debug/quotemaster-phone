@@ -92,6 +92,8 @@ Wildlife inspection is $149. The office can waive it to $0. Wildlife trapping is
 
 Driveway pressure washing is $0.32 per square foot with a $165 minimum. 800 square feet is $256. Gutter cleaning is $0.70 per linear foot with a $125 minimum. 200 feet is $140. Leaf and limb removal is $275 for a quarter truck, $450 for a half, $600 for three quarters, and $725 for a full truck. All three are this visit only.
 
+Borate treatment is under Other / one-time, in the Termite / wood group. It is $4.86 per board foot with no minimum. The owner approved this price. 100 board feet is $486.00, plus 7% tax is $520.02, or $524.88 at 8% in a City of Jackson zip. It is this visit only.
+
 A winter-date prepay control on exclusion, encapsulation, and attic takes 10% off that job when it is turned on. It ships off. On full pest service, an annual prepay choice can take 3% off the year or add mosquito at $0. It ships off. Neither offer changes a quote until someone turns it on.
 
 These lines use the same zip tax as the rest of the quote. There is no commercial price. After a price change, seal the page again.

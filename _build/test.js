@@ -23,6 +23,7 @@ const LEAKS = [
   "Pest service (inside only)",
   "Crawl-space encapsulation",
   "Driveway pressure washing",
+  "Borate treatment",
   "Check with the office before quoting wildlife.",
   "quote185",
   "familytermite"
@@ -251,6 +252,10 @@ function checkWinterPricing() {
     "gutter100: gutterCleaning(100)," +
     "gutter178: gutterCleaning(178)," +
     "gutter179: gutterCleaning(179)," +
+    "borate100: borateTreatment(100)," +
+    "borate1: borateTreatment(1)," +
+    "borate0: borateTreatment(0)," +
+    "borateHalf: borateTreatment(0.5)," +
     "leaf1: leafLimbRemoval(1)," +
     "leaf2: leafLimbRemoval(2)," +
     "leaf3: leafLimbRemoval(3)," +
@@ -276,6 +281,8 @@ function checkWinterPricing() {
     "tax60Jackson: money(60 * taxRateForZip('39201'))," +
     "tax256: money(256 * taxRateForZip('39042'))," +
     "tax140Jackson: money(140 * taxRateForZip('39211'))," +
+    "tax486: money(486 * taxRateForZip('39042'))," +
+    "tax486Jackson: money(486 * taxRateForZip('39201'))," +
     "tax275: money(275 * taxRateForZip('39042'))," +
     "tax547: money(547 * taxRateForZip('39042'))," +
     "tax4950: money(4950 * taxRateForZip('39042'))," +
@@ -316,6 +323,10 @@ function checkWinterPricing() {
   assert(got.gutter100 === 125, "gutter minimum " + got.gutter100);
   assert(got.gutter178 === 125, "gutter 178 " + got.gutter178);
   assert(got.gutter179 === 125.3, "gutter 179 " + got.gutter179);
+  assert(got.borate100 === 486, "borate 100 " + got.borate100);
+  assert(got.borate1 === 4.86, "borate no minimum " + got.borate1);
+  assert(got.borate0 === 0, "borate 0 " + got.borate0);
+  assert(got.borateHalf === 2.43, "borate half board foot " + got.borateHalf);
   assert(got.leaf1 === 275, "quarter load " + got.leaf1);
   assert(got.leaf2 === 450, "half load " + got.leaf2);
   assert(got.leaf3 === 600, "three-quarter load " + got.leaf3);
@@ -336,6 +347,8 @@ function checkWinterPricing() {
   assert(got.tax60Jackson === 4.8, "station jackson tax " + got.tax60Jackson);
   assert(got.tax256 === 17.92, "driveway tax " + got.tax256);
   assert(got.tax140Jackson === 11.2, "gutter jackson tax " + got.tax140Jackson);
+  assert(got.tax486 === 34.02, "borate tax " + got.tax486);
+  assert(got.tax486Jackson === 38.88, "borate jackson tax " + got.tax486Jackson);
   assert(got.tax275 === 19.25, "leaf tax " + got.tax275);
   assert(got.tax547 === 38.29, "wildlife tax " + got.tax547);
   assert(got.tax4950 === 346.5, "attic tax " + got.tax4950);
@@ -365,6 +378,7 @@ function checkSourceShape() {
   assert(app.includes("Rodent station service, each visit"), "rodent service option missing");
   assert(app.includes("Driveway pressure washing"), "driveway option missing");
   assert(app.includes("Gutter cleaning"), "gutter option missing");
+  assert(app.includes("Borate treatment"), "borate option missing");
   assert(app.includes("Leaf and limb removal"), "leaf option missing");
   assert(app.includes("Check with the office before quoting wildlife."), "wildlife office note missing");
   assert(app.includes("selected>Off</option>"), "annual prepay does not ship off");
@@ -760,6 +774,7 @@ async function checkBrowser() {
       "Driveway pressure washing",
       "Gutter cleaning",
       "Leaf and limb removal",
+      "Borate treatment",
       "Wildlife inspection",
       "Wildlife trapping and removal",
       "One-time pest",
@@ -767,7 +782,7 @@ async function checkBrowser() {
     ].join("|"), "other options " + otherLabels.join("|"));
     assert(!otherLabels.some((label) => /commercial/i.test(label)), "commercial option present");
     const groups = await page.evaluate(() => Array.from(document.querySelectorAll("#other optgroup")).map((group) => group.label));
-    assert(groups.join("|") === "Winter / exclusion|Outdoor / winter|Wildlife (check with the office)|One-time service", "groups " + groups.join("|"));
+    assert(groups.join("|") === "Winter / exclusion|Outdoor / winter|Termite / wood|Wildlife (check with the office)|One-time service", "groups " + groups.join("|"));
     const officeNote = await page.evaluate(() => document.getElementById("panel").innerText);
     assert(officeNote.includes("Check with the office before quoting wildlife."), "wildlife office note\n" + officeNote);
 
@@ -909,6 +924,22 @@ async function checkBrowser() {
     assert(price.includes("$140.00") && price.includes("Sales tax 7%") && price.includes("$9.80") && price.includes("$149.80"), "gutter 200\n" + price);
     assert(price.includes("flushing the downspouts"), "gutter note\n" + price);
 
+    await page.select("#other", "borate");
+    await setVals({ borateboardft: "0", czip: "39042" });
+    price = await showQuote();
+    assert(price.includes("Enter the board feet."), "blank borate\n" + price);
+    await setVals({ borateboardft: "1" });
+    price = await showQuote();
+    assert(price.includes("Borate treatment") && price.includes("$4.86"), "borate no minimum\n" + price);
+    await setVals({ borateboardft: "100", czip: "39042" });
+    price = await showQuote();
+    assert(price.includes("Borate treatment") && price.includes("$486.00") && price.includes("Sales tax 7%") && price.includes("$34.02") && price.includes("$520.02"), "borate 100 7%\n" + price);
+    await setVals({ czip: "39201" });
+    price = await showQuote();
+    assert(price.includes("Sales tax 8%") && price.includes("$38.88") && price.includes("$524.88"), "borate 100 jackson\n" + price);
+    const borateTerm = await page.evaluate(() => document.getElementById("term").textContent);
+    assert(borateTerm.includes("for this visit only"), "borate term\n" + borateTerm);
+
     await page.select("#other", "leaves");
     assert((await page.evaluate(() => document.getElementById("quarters").value)) === "1", "leaf load did not start at a quarter");
     await setVals({ czip: "39042" });
@@ -991,6 +1022,14 @@ async function checkBrowser() {
     });
     winterMail = await page.evaluate(() => decodeURIComponent(document.getElementById("agree").getAttribute("href")));
     assert(winterMail.includes("subject=Driveway pressure washing"), "driveway subject\n" + winterMail);
+
+    await page.select("#other", "borate");
+    await setVals({ borateboardft: "100", czip: "39042" });
+    await page.evaluate(() => {
+      document.getElementById("agree").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    });
+    winterMail = await page.evaluate(() => decodeURIComponent(document.getElementById("agree").getAttribute("href")));
+    assert(winterMail.includes("subject=Borate treatment"), "borate subject\n" + winterMail);
 
     await page.select("#other", "leaves");
     await page.select("#quarters", "1");
