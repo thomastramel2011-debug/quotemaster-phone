@@ -46,6 +46,9 @@ function otherPicker() {
     "<option value=\"gutter\">Gutter cleaning</option>" +
     "<option value=\"leaves\">Leaf and limb removal</option>" +
     "</optgroup>" +
+    "<optgroup label=\"Termite / wood\">" +
+    "<option value=\"borate\">Borate treatment</option>" +
+    "</optgroup>" +
     wildlifeOptions +
     "<optgroup label=\"One-time service\">" +
     "<option value=\"onetime\">One-time pest</option>" +
@@ -78,7 +81,7 @@ function agreementTerm() {
   const kind = other ? other.value : "";
   if (kind === "fleas") return TERM_FLEAS;
   if (kind === "rodentService") return TERM_MONTH;
-  if (kind === "rat" || kind === "onetime" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "leaves") return TERM_VISIT;
+  if (kind === "rat" || kind === "onetime" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "borate" || kind === "leaves") return TERM_VISIT;
   return TERM_MONTH;
 }
 
@@ -201,6 +204,10 @@ function render() {
         extra = field("Gutter linear feet", "gutterlnft", "0") +
           "<p class=\"note\">Includes clearing the gutters and flushing the downspouts, and hauling the debris. Gutter repairs and new guards are separate if found.</p>";
       }
+      if (kind === "borate") {
+        extra = field("Board feet", "borateboardft", "0") +
+          "<p class=\"note\">$4.86 per board foot. No minimum.</p>";
+      }
       if (kind === "leaves") {
         extra = "<div class=\"cell span2\"><label>Truck load</label><select id=\"quarters\">" +
           "<option value=\"1\">Quarter truck</option>" +
@@ -259,7 +266,7 @@ function line(label, amount) {
 }
 
 function namedSubjectKind(kind) {
-  return kind === "rodentService" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "leaves";
+  return kind === "rodentService" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "borate" || kind === "leaves";
 }
 
 function rodentServiceTitle() {
@@ -392,6 +399,14 @@ function quoteOther() {
     return {
       lines: [["Gutter cleaning", gutterCleaning(feet)]],
       note: "Includes clearing the gutters and flushing the downspouts, and hauling the debris. Gutter repairs and new guards are separate if found."
+    };
+  }
+  if (kind === "borate") {
+    const boardFt = num("borateboardft");
+    if (boardFt <= 0) return needQuote("Enter the board feet.");
+    return {
+      lines: [["Borate treatment", borateTreatment(boardFt)]],
+      note: "Borate treatment at $4.86 per board foot."
     };
   }
   if (kind === "leaves") {
@@ -567,7 +582,8 @@ function serviceTitle() {
     wildlife: "Wildlife trapping and removal",
     bat: "Bat house",
     driveway: "Driveway pressure washing",
-    gutter: "Gutter cleaning"
+    gutter: "Gutter cleaning",
+    borate: "Borate treatment"
   };
   return names[kind];
 }
@@ -594,6 +610,7 @@ function detailLines() {
   add("Bat houses", "bathouses");
   add("Driveway square feet", "drivewaysqft");
   add("Gutter linear feet", "gutterlnft");
+  add("Board feet", "borateboardft");
   const quarters = document.getElementById("quarters");
   if (quarters) rows.push("Truck load: " + quarters.options[quarters.selectedIndex].text);
   const dehu = document.getElementById("dehu");

@@ -22,6 +22,7 @@ const LEAKS = [
   "Pest service (inside only)",
   "Crawl-space encapsulation",
   "Driveway pressure washing",
+  "Borate treatment",
   "Check with the office before quoting wildlife."
 ];
 
