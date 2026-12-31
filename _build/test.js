@@ -24,6 +24,7 @@ const LEAKS = [
   "Crawl-space encapsulation",
   "Driveway pressure washing",
   "Borate treatment",
+  "Bat-contaminated attic insulation",
   "Check with the office before quoting wildlife.",
   "quote185",
   "familytermite"
@@ -237,6 +238,11 @@ function checkWinterPricing() {
     "attic1200: atticJobPrice(1200)," +
     "attic1200Parts: atticParts(1200)," +
     "attic2000Parts: atticParts(2000)," +
+    "batAttic4820: batAtticInsulation(4820)," +
+    "batAttic1000: batAtticInsulation(1000)," +
+    "batAttic1225: batAtticInsulation(1225)," +
+    "batAttic1226: batAtticInsulation(1226)," +
+    "batAttic0: batAtticInsulation(0)," +
     "animals1: wildlifeRemoval(1)," +
     "animals3: wildlifeRemoval(3)," +
     "animals0: wildlifeRemoval(0)," +
@@ -283,6 +289,10 @@ function checkWinterPricing() {
     "tax140Jackson: money(140 * taxRateForZip('39211'))," +
     "tax486: money(486 * taxRateForZip('39042'))," +
     "tax486Jackson: money(486 * taxRateForZip('39201'))," +
+    "tax19472: money(19472.80 * taxRateForZip('39042'))," +
+    "tax19472Jackson: money(19472.80 * taxRateForZip('39201'))," +
+    "tax4950Bat: money(4950 * taxRateForZip('39042'))," +
+    "tax4950BatJackson: money(4950 * taxRateForZip('39201'))," +
     "tax275: money(275 * taxRateForZip('39042'))," +
     "tax547: money(547 * taxRateForZip('39042'))," +
     "tax4950: money(4950 * taxRateForZip('39042'))," +
@@ -308,6 +318,11 @@ function checkWinterPricing() {
   assert(got.attic1200 === 4950, "attic 1200 " + got.attic1200);
   assert(got.attic1200Parts.removal === 1800 && got.attic1200Parts.insulation === 1800 && got.attic1200Parts.sum === 3600 && got.attic1200Parts.minimumApplies === true, "attic 1200 parts " + JSON.stringify(got.attic1200Parts));
   assert(got.attic2000Parts.removal === 3000 && got.attic2000Parts.insulation === 3000 && got.attic2000Parts.sum === 6000 && got.attic2000Parts.minimumApplies === false, "attic 2000 parts " + JSON.stringify(got.attic2000Parts));
+  assert(got.batAttic4820 === 19472.80, "bat attic 4820 " + got.batAttic4820);
+  assert(got.batAttic1000 === 4950, "bat attic 1000 minimum " + got.batAttic1000);
+  assert(got.batAttic1225 === 4950, "bat attic 1225 still minimum " + got.batAttic1225);
+  assert(got.batAttic1226 === 4953.04, "bat attic 1226 " + got.batAttic1226);
+  assert(got.batAttic0 === 4950, "bat attic 0 minimum " + got.batAttic0);
   assert(got.animals1 === 349, "1 animal " + got.animals1);
   assert(got.animals3 === 547, "3 animals " + got.animals3);
   assert(got.animals0 === 0, "0 animals " + got.animals0);
@@ -349,6 +364,10 @@ function checkWinterPricing() {
   assert(got.tax140Jackson === 11.2, "gutter jackson tax " + got.tax140Jackson);
   assert(got.tax486 === 34.02, "borate tax " + got.tax486);
   assert(got.tax486Jackson === 38.88, "borate jackson tax " + got.tax486Jackson);
+  assert(got.tax19472 === 1363.10, "bat attic tax " + got.tax19472);
+  assert(got.tax19472Jackson === 1557.82, "bat attic jackson tax " + got.tax19472Jackson);
+  assert(got.tax4950Bat === 346.5, "bat attic minimum tax " + got.tax4950Bat);
+  assert(got.tax4950BatJackson === 396, "bat attic minimum jackson tax " + got.tax4950BatJackson);
   assert(got.tax275 === 19.25, "leaf tax " + got.tax275);
   assert(got.tax547 === 38.29, "wildlife tax " + got.tax547);
   assert(got.tax4950 === 346.5, "attic tax " + got.tax4950);
@@ -379,6 +398,7 @@ function checkSourceShape() {
   assert(app.includes("Driveway pressure washing"), "driveway option missing");
   assert(app.includes("Gutter cleaning"), "gutter option missing");
   assert(app.includes("Borate treatment"), "borate option missing");
+  assert(app.includes("Bat-contaminated attic insulation"), "bat attic option missing");
   assert(app.includes("Leaf and limb removal"), "leaf option missing");
   assert(app.includes("Check with the office before quoting wildlife."), "wildlife office note missing");
   assert(app.includes("selected>Off</option>"), "annual prepay does not ship off");
@@ -770,6 +790,7 @@ async function checkBrowser() {
       "Vapor barrier",
       "Crawl-space encapsulation",
       "Attic insulation removal and replacement",
+      "Bat-contaminated attic insulation - remove & replace (R-38)",
       "Bat house",
       "Driveway pressure washing",
       "Gutter cleaning",
@@ -873,6 +894,29 @@ async function checkBrowser() {
     await page.select("#winter", "1");
     price = await showQuote();
     assert(price.includes("-$495.00") && price.includes("$4,455.00"), "winter attic\n" + price);
+
+    await page.select("#other", "batAttic");
+    await setVals({ batatticsqft: "0", czip: "39042" });
+    price = await showQuote();
+    assert(price.includes("Enter the attic square feet."), "blank bat attic\n" + price);
+    await setVals({ batatticsqft: "1000", czip: "39042" });
+    price = await showQuote();
+    assert(price.includes("Bat-contaminated attic insulation - remove & replace (R-38)") && price.includes("$4,950.00"), "bat attic 1000 minimum\n" + price);
+    assert(price.includes("The $4,950 minimum applies."), "bat attic minimum note\n" + price);
+    assert(price.includes("Sales tax 7%") && price.includes("$346.50") && price.includes("$5,296.50"), "bat attic 1000 tax\n" + price);
+    await setVals({ batatticsqft: "4820", czip: "39042" });
+    price = await showQuote();
+    assert(price.includes("Bat-contaminated attic insulation - remove & replace (R-38)") && price.includes("$19,472.80"), "bat attic 4820\n" + price);
+    assert(!price.includes("The $4,950 minimum applies."), "bat attic 4820 used the minimum\n" + price);
+    assert(price.includes("Sales tax 7%") && price.includes("$1,363.10") && price.includes("$20,835.90"), "bat attic 4820 7%\n" + price);
+    assert(price.includes("guano sanitizing") && price.includes("R-38") && price.includes("vacuum + blower"), "bat attic scope note\n" + price);
+    await setVals({ czip: "39201" });
+    price = await showQuote();
+    assert(price.includes("Sales tax 8%") && price.includes("$1,557.82") && price.includes("$21,030.62"), "bat attic 4820 jackson\n" + price);
+    const batAtticTerm = await page.evaluate(() => document.getElementById("term").textContent);
+    assert(batAtticTerm.includes("for this visit only"), "bat attic term\n" + batAtticTerm);
+    const batAtticWide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+    assert(!batAtticWide, "bat attic scrolls sideways at 390px");
 
     await page.select("#other", "wildlifeInspect");
     assert((await page.evaluate(() => document.getElementById("waive").value)) === "0", "inspection waive shipped on");
@@ -1006,6 +1050,14 @@ async function checkBrowser() {
     });
     winterMail = await page.evaluate(() => decodeURIComponent(document.getElementById("agree").getAttribute("href")));
     assert(winterMail.includes("subject=Attic insulation removal and replacement"), "attic subject\n" + winterMail);
+
+    await page.select("#other", "batAttic");
+    await setVals({ batatticsqft: "4820", czip: "39042" });
+    await page.evaluate(() => {
+      document.getElementById("agree").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    });
+    winterMail = await page.evaluate(() => decodeURIComponent(document.getElementById("agree").getAttribute("href")));
+    assert(winterMail.includes("subject=Bat-contaminated attic insulation - remove & replace (R-38)"), "bat attic subject\n" + winterMail);
 
     await page.select("#other", "wildlife");
     await setVals({ animals: "3" });

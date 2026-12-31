@@ -23,6 +23,7 @@ const LEAKS = [
   "Crawl-space encapsulation",
   "Driveway pressure washing",
   "Borate treatment",
+  "Bat-contaminated attic insulation",
   "Check with the office before quoting wildlife."
 ];
 
