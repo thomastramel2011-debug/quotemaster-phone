@@ -54,7 +54,12 @@ const RATES = {
   leafLimbThreeQuarter: 600,
   leafLimbFull: 725,
   // Owner-approved 2026-12-29: borate is $4.86 per board foot. No minimum.
-  boratePerBoardFt: 4.86
+  boratePerBoardFt: 4.86,
+  // Bat-contaminated attic insulation, remove and replace to R-38.
+  // $4.04 per attic sq ft, $4,950 minimum. Includes guano sanitizing,
+  // removal, disposal, new blown cellulose to R-38, and equipment rental.
+  batAtticPerSqFt: 4.04,
+  batAtticMin: 4950
 };
 
 function money(n) {
@@ -207,6 +212,14 @@ function atticParts(sqft) {
 
 function atticJobPrice(sqft) {
   return atticParts(sqft).job;
+}
+
+// Bat-contaminated attic insulation: $4.04 per attic sq ft, $4,950 minimum.
+// One all-in line. No separate rental lines. Taxed like the other lines.
+function batAtticInsulation(sqft) {
+  const n = Number(sqft);
+  const qty = Number.isFinite(n) ? Math.max(0, n) : 0;
+  return money(Math.max(RATES.batAtticMin, pricedRate(RATES.batAtticPerSqFt, qty)));
 }
 
 function wildlifeInspectionPrice(waived) {

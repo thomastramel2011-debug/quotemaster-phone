@@ -39,6 +39,7 @@ function otherPicker() {
     "<option value=\"vapor\">Vapor barrier</option>" +
     "<option value=\"encapsulation\">Crawl-space encapsulation</option>" +
     "<option value=\"attic\">Attic insulation removal and replacement</option>" +
+    "<option value=\"batAttic\">Bat-contaminated attic insulation - remove &amp; replace (R-38)</option>" +
     "<option value=\"bat\">Bat house</option>" +
     "</optgroup>" +
     "<optgroup label=\"Outdoor / winter\">" +
@@ -81,7 +82,7 @@ function agreementTerm() {
   const kind = other ? other.value : "";
   if (kind === "fleas") return TERM_FLEAS;
   if (kind === "rodentService") return TERM_MONTH;
-  if (kind === "rat" || kind === "onetime" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "borate" || kind === "leaves") return TERM_VISIT;
+  if (kind === "rat" || kind === "onetime" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "batAttic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "borate" || kind === "leaves") return TERM_VISIT;
   return TERM_MONTH;
 }
 
@@ -184,6 +185,10 @@ function render() {
           winterToggle() +
           "<p class=\"note\">Does not include wiring, roof repairs, asbestos, or heavy mold work. Confirm equipment or a sub before promising a date. Removal and new insulation are each $1.50 per square foot. The $4,950 minimum applies to the whole job.</p>";
       }
+      if (kind === "batAttic") {
+        extra = field("Attic square feet", "batatticsqft", "0") +
+          "<p class=\"note\">$4.04 per square foot of attic, $4,950 minimum. Includes guano sanitizing, removal, disposal, new blown cellulose to R-38, and equipment rental (vacuum + blower). No separate rental lines.</p>";
+      }
       if (kind === "wildlifeInspect") {
         extra = yesno("Waive inspection fee", "waive") +
           "<p class=\"note\">$149, or $0 when removal or exclusion is on the same agreement. Waive starts off.</p>";
@@ -266,7 +271,7 @@ function line(label, amount) {
 }
 
 function namedSubjectKind(kind) {
-  return kind === "rodentService" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "borate" || kind === "leaves";
+  return kind === "rodentService" || kind === "exclusion" || kind === "vapor" || kind === "encapsulation" || kind === "attic" || kind === "batAttic" || kind === "wildlifeInspect" || kind === "wildlife" || kind === "bat" || kind === "driveway" || kind === "gutter" || kind === "borate" || kind === "leaves";
 }
 
 function rodentServiceTitle() {
@@ -361,6 +366,18 @@ function quoteOther() {
     const attic = num("atticsqft");
     if (attic <= 0) return needQuote("Enter the attic square feet.");
     return atticQuote(attic);
+  }
+  if (kind === "batAttic") {
+    const attic = num("batatticsqft");
+    if (attic <= 0) return needQuote("Enter the attic square feet.");
+    const job = batAtticInsulation(attic);
+    const raw = pricedRate(RATES.batAtticPerSqFt, attic);
+    let note = "Includes guano sanitizing, removal, disposal, new blown cellulose to R-38, and equipment rental (vacuum + blower).";
+    if (raw < RATES.batAtticMin) note += " The $4,950 minimum applies.";
+    return {
+      lines: [["Bat-contaminated attic insulation - remove & replace (R-38)", job]],
+      note: note
+    };
   }
   if (kind === "wildlifeInspect") {
     const waived = on("waive");
@@ -578,6 +595,7 @@ function serviceTitle() {
     vapor: "Vapor barrier",
     encapsulation: "Crawl-space encapsulation",
     attic: "Attic insulation removal and replacement",
+    batAttic: "Bat-contaminated attic insulation - remove & replace (R-38)",
     wildlifeInspect: "Wildlife inspection",
     wildlife: "Wildlife trapping and removal",
     bat: "Bat house",
@@ -606,6 +624,7 @@ function detailLines() {
   add("Openings", "openings");
   add("Crawl square feet", "crawlsqft");
   add("Attic square feet", "atticsqft");
+  add("Attic square feet", "batatticsqft");
   add("Animals", "animals");
   add("Bat houses", "bathouses");
   add("Driveway square feet", "drivewaysqft");
